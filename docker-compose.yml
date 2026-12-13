@@ -1,0 +1,63 @@
+# Wilson Fillipe - Matricula: 20253180021
+services:
+  webproxy:
+    # Substitua seuusuario pelo seu usuario publico do Docker Hub.
+    image: wfillipe/proj2-webproxy:1.0
+    container_name: webproxy
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - webserver
+    networks:
+      - wordpress
+
+  webserver:
+    image: wordpress:php8.3-apache
+    container_name: webserver
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress_lab_21
+    volumes:
+      - app:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - wordpress
+
+  database:
+    image: mysql:8.4
+    container_name: database
+    restart: unless-stopped
+    # Limita o consumo de memoria na VM de 1024 MB.
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M", "--max-connections=30"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root_lab_21
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress_lab_21
+    volumes:
+      - my:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - wordpress
+
+volumes:
+  app:
+    name: app
+  my:
+    name: my
+
+networks:
+  wordpress:
+    name: wordpress
+    driver: bridge

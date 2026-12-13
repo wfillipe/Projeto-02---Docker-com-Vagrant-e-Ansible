@@ -1,0 +1,78 @@
+---
+# Wilson Fillipe - Matricula: 20253180021
+- name: Provisionar servidor WordPress
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Atualizar o sistema Debian
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: safe
+
+    - name: Instalar dependencias do repositorio Docker
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+        state: present
+
+    - name: Criar diretorio para chaves APT
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Baixar chave oficial do Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/debian/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Adicionar repositorio oficial do Docker para Debian 12
+      ansible.builtin.apt_repository:
+        repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
+        filename: docker
+        state: present
+        update_cache: true
+
+    - name: Instalar Docker Engine e Docker Compose v5
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin=5.4.0-1~debian.12~bookworm
+        state: present
+        allow_downgrade: true
+        update_cache: true
+
+    - name: Iniciar e habilitar o Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Permitir que o usuario vagrant execute o verificador sem sudo
+      ansible.builtin.user:
+        name: vagrant
+        groups: docker
+        append: true
+
+    - name: Criar diretorio da aplicacao
+      ansible.builtin.file:
+        path: /opt/wordpress
+        state: directory
+        mode: "0755"
+
+    - name: Copiar arquivo Docker Compose
+      ansible.builtin.copy:
+        src: docker-compose.yml
+        dest: /opt/wordpress/docker-compose.yml
+        owner: root
+        group: docker
+        mode: "0640"
+
+    - name: Inicializar os containers
+      ansible.builtin.command:
+        cmd: docker compose -f /opt/wordpress/docker-compose.yml up -d --wait --wait-timeout 240
