@@ -1,7 +1,7 @@
 # Wilson Fillipe - Matricula: 20253180021
 services:
   webproxy:
-    # Substitua seuusuario pelo seu usuario publico do Docker Hub.
+    
     image: wfillipe/proj2-webproxy:1.0
     container_name: webproxy
     restart: unless-stopped
