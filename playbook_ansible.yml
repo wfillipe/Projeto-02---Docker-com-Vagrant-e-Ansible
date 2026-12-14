@@ -5,10 +5,10 @@
   become: true
 
   tasks:
-    - name: Atualizar o sistema Debian
-      ansible.builtin.apt:
-        update_cache: true
-        upgrade: safe
+    #- name: Atualizar o sistema Debian
+      #ansible.builtin.apt:
+        #update_cache: true
+        #upgrade: safe
 
     - name: Instalar dependencias do repositorio Docker
       ansible.builtin.apt:
