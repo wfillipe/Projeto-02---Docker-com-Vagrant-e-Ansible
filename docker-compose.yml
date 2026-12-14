@@ -13,7 +13,7 @@ services:
       - wordpress
 
   webserver:
-    image: wordpress:php8.3-apache
+    image: wordpress:latest
     container_name: webserver
     restart: unless-stopped
     environment:
@@ -30,7 +30,7 @@ services:
       - wordpress
 
   database:
-    image: mysql:8.4
+    image: mysql:latest
     container_name: database
     restart: unless-stopped
     # Limita o consumo de memoria na VM de 1024 MB.
